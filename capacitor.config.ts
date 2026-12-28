@@ -3,12 +3,12 @@ const config = {
   appName: 'My Muzics',
   webDir: 'dist',
   server: {
-    androidScheme: 'http',
-    cleartext: true,
+    androidScheme: 'https',
+    cleartext: false,
   },
   android: {
-    backgroundColor: '#141415',
-    allowMixedContent: true,
+    backgroundColor: '#0b0e16',
+    allowMixedContent: false,
   },
 };
 

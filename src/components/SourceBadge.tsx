@@ -1,19 +1,20 @@
-import type { AudioSource } from '../types';
+import type { TrackOrigin } from '../types';
 
-const SOURCE_META: Record<AudioSource, { label: string; dotClass: string }> = {
-  studio: { label: 'Built-in', dotClass: 'bg-amber-signal' },
+const ORIGIN_META: Record<TrackOrigin, { label: string; dotClass: string }> = {
+  sample: { label: 'Sample', dotClass: 'bg-amber-signal' },
   local: { label: 'Local', dotClass: 'bg-ok' },
-  cached: { label: 'Offline', dotClass: 'bg-ok' },
-  stream: { label: 'Stream', dotClass: 'bg-ink-muted' },
+  cached: { label: 'Cached', dotClass: 'bg-ok' },
+  hub: { label: 'Hub', dotClass: 'bg-[#5fa8d3]' },
+  stream: { label: 'Stream', dotClass: 'bg-white/50' },
 };
 
 interface SourceBadgeProps {
-  source: AudioSource;
+  origin: TrackOrigin;
   compact?: boolean;
 }
 
-export function SourceBadge({ source, compact = false }: SourceBadgeProps) {
-  const meta = SOURCE_META[source];
+export function SourceBadge({ origin, compact = false }: SourceBadgeProps) {
+  const meta = ORIGIN_META[origin] || ORIGIN_META.stream;
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] leading-4 text-white/60 shrink-0">
       <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />

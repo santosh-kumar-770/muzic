@@ -1,4 +1,4 @@
-import type { LyricLine } from '../types';
+export { parseLrc, findActiveLyricIndex } from './lrcParser';
 
 export function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
@@ -31,7 +31,7 @@ export function parseAudioFilename(filename: string): { title: string; artist: s
   }
   return {
     title: withoutExt || 'Untitled track',
-    artist: 'Local library',
+    artist: 'Unknown artist',
   };
 }
 
@@ -46,53 +46,4 @@ export function detectAudioFormat(filename: string, mime?: string): string {
   if (mime?.includes('mp4') || mime?.includes('aac')) return 'AAC';
   if (mime?.includes('wav')) return 'WAV';
   return 'AUDIO';
-}
-
-const LRC_TIME_RE = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
-
-export function parseLrc(raw: string): LyricLine[] {
-  const lines: LyricLine[] = [];
-  if (!raw.trim()) return lines;
-
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const timestamps: number[] = [];
-    let match: RegExpExecArray | null;
-    LRC_TIME_RE.lastIndex = 0;
-    while ((match = LRC_TIME_RE.exec(rawLine)) !== null) {
-      const mins = Number(match[1]);
-      const secs = Number(match[2]);
-      const fracRaw = match[3] || '0';
-      const frac = Number(fracRaw) / Math.pow(10, fracRaw.length);
-      timestamps.push(mins * 60 + secs + frac);
-    }
-
-    const text = rawLine.replace(LRC_TIME_RE, '').trim();
-    if (timestamps.length === 0) {
-      // Plain unsynced lyric fallback ignored here; handled by caller if no timestamps exist.
-      continue;
-    }
-    if (!text) continue;
-    for (const time of timestamps) {
-      lines.push({ time, text });
-    }
-  }
-
-  return lines.sort((a, b) => a.time - b.time);
-}
-
-export function findActiveLyricIndex(lines: LyricLine[], currentTime: number): number {
-  if (lines.length === 0) return -1;
-  let low = 0;
-  let high = lines.length - 1;
-  let result = -1;
-  while (low <= high) {
-    const mid = (low + high) >> 1;
-    if (lines[mid].time <= currentTime + 0.15) {
-      result = mid;
-      low = mid + 1;
-    } else {
-      high = mid - 1;
-    }
-  }
-  return result;
 }

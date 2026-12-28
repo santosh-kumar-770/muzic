@@ -45,7 +45,7 @@ export async function searchAudius(query: string, signal?: AbortSignal): Promise
             item.artwork?.['150x150'] ||
             makeFallbackArtwork(item.title),
           audioUrl: `${host}/v1/tracks/${item.id}/stream?app_name=MyMuzics`,
-          source: 'stream',
+          origin: 'stream',
           provider: 'audius',
           format: 'MP3 320k',
           addedAt: Date.now(),
@@ -86,38 +86,12 @@ export async function searchItunes(query: string, signal?: AbortSignal): Promise
         ? item.artworkUrl100.replace('100x100bb', '600x600bb')
         : makeFallbackArtwork(item.trackName || 'M'),
       audioUrl: item.previewUrl,
-      source: 'stream',
+      origin: 'stream',
       provider: 'itunes',
       format: 'AAC 256k · 30s',
       addedAt: Date.now(),
       previewOnly: true,
     }));
-}
-
-export async function fetchSyncedLyrics(
-  title: string,
-  artist: string,
-  signal?: AbortSignal
-): Promise<string | null> {
-  try {
-    const cleanTitle = title.replace(/\([^)]*\)/g, '').trim();
-    const url = `https://lrclib.net/api/get?track_name=${encodeURIComponent(cleanTitle)}&artist_name=${encodeURIComponent(artist)}`;
-    const res = await fetch(url, { signal });
-    if (res.ok) {
-      const data = (await res.json()) as { syncedLyrics?: string; plainLyrics?: string };
-      if (data.syncedLyrics) return data.syncedLyrics;
-      if (data.plainLyrics) return data.plainLyrics;
-    }
-
-    const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(`${cleanTitle} ${artist}`)}`;
-    const searchRes = await fetch(searchUrl, { signal });
-    if (!searchRes.ok) return null;
-    const list = (await searchRes.json()) as Array<{ syncedLyrics?: string; plainLyrics?: string }>;
-    const match = list.find((item) => item.syncedLyrics) || list[0];
-    return match?.syncedLyrics || match?.plainLyrics || null;
-  } catch {
-    return null;
-  }
 }
 
 export function buildCustomUrlTrack(rawUrl: string, title?: string, artist?: string): Track {
@@ -141,7 +115,7 @@ export function buildCustomUrlTrack(rawUrl: string, title?: string, artist?: str
     duration: 0,
     artworkUrl: makeFallbackArtwork(finalTitle),
     audioUrl: url,
-    source: 'stream',
+    origin: 'stream',
     provider: 'custom-url',
     format: url.toLowerCase().includes('.flac')
       ? 'FLAC'

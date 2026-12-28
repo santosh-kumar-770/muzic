@@ -41,7 +41,7 @@ export function TrackRow({
   onCacheTrack,
   onRemove,
 }: TrackRowProps) {
-  const canCache = track.source === 'stream' && Boolean(track.audioUrl);
+  const canCache = (track.origin === 'stream' || track.origin === 'hub') && Boolean(track.audioUrl);
 
   return (
     <div
@@ -104,7 +104,7 @@ export function TrackRow({
             <span className="text-white/25" aria-hidden="true">
               ·
             </span>
-            <SourceBadge source={track.source} />
+            <SourceBadge origin={track.origin} />
             {track.previewOnly && (
               <span className="font-mono text-[11px] leading-4 text-white/45 shrink-0">
                 30s
@@ -132,7 +132,7 @@ export function TrackRow({
           </button>
         )}
 
-        {track.source === 'cached' && (
+        {track.origin === 'cached' && (
           <span
             title="Saved offline"
             className="hidden sm:flex w-7 h-8 items-center justify-center text-ok"

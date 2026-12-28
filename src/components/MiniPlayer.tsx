@@ -82,7 +82,7 @@ export function MiniPlayer({
                   {track.artist}
                 </span>
                 <span className="hidden sm:inline-flex">
-                  <SourceBadge source={track.source} compact />
+                  <SourceBadge origin={track.origin} compact />
                 </span>
               </div>
             </div>
